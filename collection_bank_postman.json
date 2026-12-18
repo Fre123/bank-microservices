@@ -1,0 +1,336 @@
+{
+  "info": {
+    "name": "BankApplication",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "clientUrl",
+      "value": "http://localhost:8001"
+    },
+    {
+      "key": "accountUrl",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "clientId",
+      "value": "1"
+    },
+    {
+      "key": "accountId",
+      "value": "1"
+    },
+    {
+      "key": "transactionId",
+      "value": "1"
+    },
+    {
+      "key": "desde",
+      "value": "2025-01-01"
+    },
+    {
+      "key": "hasta",
+      "value": "2025-01-31"
+    }
+  ],
+  "item": [
+    {
+      "name": "Clientes",
+      "item": [
+        {
+          "name": "Crear",
+          "request": {
+            "method": "POST",
+            "url": "{{clientUrl}}/api/clients",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dni\": \"1234567890\",\n  \"name\": \"Cliente de prueba\",\n  \"password\": \"Clave-de-ejemplo-2025\",\n  \"gender\": \"F\",\n  \"age\": 30,\n  \"address\": \"Calle 10\",\n  \"phone\": \"0990000000\",\n  \"active\": true\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Creación correcta', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('clientId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar",
+          "request": {
+            "method": "GET",
+            "url": "{{clientUrl}}/api/clients",
+            "header": []
+          }
+        },
+        {
+          "name": "Consultar",
+          "request": {
+            "method": "GET",
+            "url": "{{clientUrl}}/api/clients/{{clientId}}",
+            "header": []
+          }
+        },
+        {
+          "name": "Actualizar",
+          "request": {
+            "method": "PUT",
+            "url": "{{clientUrl}}/api/clients/{{clientId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dni\": \"1234567890\",\n  \"name\": \"Cliente de prueba\",\n  \"password\": \"Clave-de-ejemplo-2025\",\n  \"gender\": \"F\",\n  \"age\": 30,\n  \"address\": \"Calle 10\",\n  \"phone\": \"0990000000\",\n  \"active\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Actualizar estado",
+          "request": {
+            "method": "PATCH",
+            "url": "{{clientUrl}}/api/clients/{{clientId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": true\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cuentas",
+      "item": [
+        {
+          "name": "Crear",
+          "request": {
+            "method": "POST",
+            "url": "{{accountUrl}}/api/accounts",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"number\": \"{{accountNumber}}\",\n  \"type\": \"Ahorros\",\n  \"initialAmount\": 100,\n  \"active\": true,\n  \"clientId\": {{clientId}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('accountNumber', pm.variables.replaceIn('{{$guid}}')); "
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Creación correcta', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('accountId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar",
+          "request": {
+            "method": "GET",
+            "url": "{{accountUrl}}/api/accounts",
+            "header": []
+          }
+        },
+        {
+          "name": "Consultar",
+          "request": {
+            "method": "GET",
+            "url": "{{accountUrl}}/api/accounts/{{accountId}}",
+            "header": []
+          }
+        },
+        {
+          "name": "Actualizar",
+          "request": {
+            "method": "PUT",
+            "url": "{{accountUrl}}/api/accounts/{{accountId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"number\": \"{{accountNumber}}\",\n  \"type\": \"Ahorros\",\n  \"initialAmount\": 100,\n  \"active\": true,\n  \"clientId\": {{clientId}}\n}"
+            }
+          }
+        },
+        {
+          "name": "Actualizar estado",
+          "request": {
+            "method": "PATCH",
+            "url": "{{accountUrl}}/api/accounts/{{accountId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": true\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Movimientos",
+      "item": [
+        {
+          "name": "Crear",
+          "request": {
+            "method": "POST",
+            "url": "{{accountUrl}}/api/transactions",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2025-01-10T12:00:00Z\",\n  \"type\": \"Retiro\",\n  \"amount\": -25,\n  \"accountId\": {{accountId}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Creación correcta', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('transactionId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar",
+          "request": {
+            "method": "GET",
+            "url": "{{accountUrl}}/api/transactions",
+            "header": []
+          }
+        },
+        {
+          "name": "Consultar",
+          "request": {
+            "method": "GET",
+            "url": "{{accountUrl}}/api/transactions/{{transactionId}}",
+            "header": []
+          }
+        },
+        {
+          "name": "Actualizar",
+          "request": {
+            "method": "PUT",
+            "url": "{{accountUrl}}/api/transactions/{{transactionId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2025-01-10T12:00:00Z\",\n  \"type\": \"Retiro\",\n  \"amount\": -25,\n  \"accountId\": {{accountId}}\n}"
+            }
+          }
+        },
+        {
+          "name": "Probar saldo insuficiente",
+          "request": {
+            "method": "POST",
+            "url": "{{accountUrl}}/api/transactions",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2025-01-10T12:00:00Z\",\n  \"type\": \"Retiro\",\n  \"amount\": -1000000,\n  \"accountId\": {{accountId}}\n}"
+            }
+          }
+        },
+        {
+          "name": "Estado de cuenta",
+          "request": {
+            "method": "GET",
+            "url": "{{accountUrl}}/api/transactions/clients/{{clientId}}/report?dateTransactionStart={{desde}}&dateTransactionEnd={{hasta}}",
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Eliminar datos de prueba",
+      "item": [
+        {
+          "name": "Eliminar movimiento",
+          "request": {
+            "method": "DELETE",
+            "url": "{{accountUrl}}/api/transactions/{{transactionId}}",
+            "header": []
+          }
+        },
+        {
+          "name": "Eliminar cuenta",
+          "request": {
+            "method": "DELETE",
+            "url": "{{accountUrl}}/api/accounts/{{accountId}}",
+            "header": []
+          }
+        },
+        {
+          "name": "Eliminar cliente",
+          "request": {
+            "method": "DELETE",
+            "url": "{{clientUrl}}/api/clients/{{clientId}}",
+            "header": []
+          }
+        }
+      ]
+    }
+  ]
+}
