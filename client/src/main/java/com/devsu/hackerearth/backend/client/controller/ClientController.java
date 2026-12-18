@@ -1,6 +1,8 @@
 package com.devsu.hackerearth.backend.client.controller;
 
 import java.util.List;
+import org.springframework.beans.BeanUtils;
+import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -24,7 +26,7 @@ public class ClientController {
 
     @GetMapping("/{id}")
     public ResponseEntity<ClientDto> get(@PathVariable Long id) {
-        return ResponseEntity.ok(clientService.getById(id));
+        return ResponseEntity.of(Optional.ofNullable(clientService.getById(id)));
     }
 
     @PostMapping
@@ -34,17 +36,29 @@ public class ClientController {
 
     @PutMapping("/{id}")
     public ResponseEntity<ClientDto> update(@PathVariable Long id, @RequestBody ClientDto dto) {
-        dto.setId(id);
-        return ResponseEntity.ok(clientService.update(dto));
+        ClientDto existing = clientService.getById(id);
+        if (existing == null) {
+            return ResponseEntity.notFound().build();
+        }
+        BeanUtils.copyProperties(dto, existing, "id");
+        existing.setId(id);
+        ClientDto updated = clientService.update(existing);
+        if (updated == null) {
+            updated = clientService.getById(id);
+        }
+        return ResponseEntity.of(Optional.ofNullable(updated));
     }
 
     @PatchMapping("/{id}")
     public ResponseEntity<ClientDto> partialUpdate(@PathVariable Long id, @RequestBody PartialClientDto dto) {
-        return ResponseEntity.ok(clientService.partialUpdate(id, dto));
+        return ResponseEntity.of(Optional.ofNullable(clientService.partialUpdate(id, dto)));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
+        if (clientService.getById(id) == null) {
+            return ResponseEntity.notFound().build();
+        }
         clientService.deleteById(id);
         return ResponseEntity.noContent().build();
     }

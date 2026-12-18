@@ -35,4 +35,52 @@ public class sampleTest {
         assertEquals("1234567890", client.getDni());
         assertTrue(client.isActive());
     }
+
+    @Test
+    void missingResourceReturnsNotFound() {
+        Long id = 404L;
+        when(clientService.getById(id)).thenReturn(null);
+        assertEquals(HttpStatus.NOT_FOUND, clientController.get(id).getStatusCode());
+        assertEquals(HttpStatus.NOT_FOUND, clientController.update(id, new ClientDto()).getStatusCode());
+        assertEquals(HttpStatus.NOT_FOUND, clientController.partialUpdate(id, new com.devsu.hackerearth.backend.client.model.dto.PartialClientDto(true)).getStatusCode());
+        assertEquals(HttpStatus.NOT_FOUND, clientController.delete(id).getStatusCode());
+        verify(clientService, never()).deleteById(id);
+    }
+
+    @Test
+    void updateUsesPathIdAndReturnsSavedResource() {
+        Long id = 7L;
+        ClientDto request = new ClientDto();
+        request.setName("Nuevo");
+        ClientDto existing = new ClientDto();
+        existing.setId(id);
+        existing.setName("Anterior");
+        ClientDto saved = new ClientDto();
+        saved.setId(id);
+        saved.setName("Nuevo");
+        when(clientService.getById(id)).thenReturn(existing);
+        when(clientService.update(existing)).thenReturn(saved);
+        ResponseEntity<ClientDto> result = clientController.update(id, request);
+        assertEquals(HttpStatus.OK, result.getStatusCode());
+        assertSame(saved, result.getBody());
+        assertEquals("Nuevo", result.getBody().getName());
+        assertNull(request.getId());
+        verify(clientService).update(argThat(value -> id.equals(value.getId()) && "Nuevo".equals(value.getName())));
+    }
+     @Test
+    void updateReadsPersistedResourceWhenWriteReturnsNoBody() {
+        Long id = 8L;
+        ClientDto request = new ClientDto();
+        ClientDto stored = new ClientDto();
+        stored.setId(id);
+        when(clientService.getById(id)).thenReturn(stored);
+        when(clientService.update(stored)).thenReturn(null);
+        ResponseEntity<ClientDto> response = clientController.update(id, request);
+        org.mockito.InOrder order = inOrder(clientService);
+        order.verify(clientService).getById(id);
+        order.verify(clientService).update(stored);
+        order.verify(clientService).getById(id);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertSame(stored, response.getBody());
+    }
 }
