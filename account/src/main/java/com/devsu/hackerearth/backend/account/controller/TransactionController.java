@@ -3,6 +3,7 @@ package com.devsu.hackerearth.backend.account.controller;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.Map;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -29,7 +30,7 @@ public class TransactionController {
 
     @GetMapping("/{id}")
     public ResponseEntity<TransactionDto> get(@PathVariable Long id) {
-        return ResponseEntity.ok(transactionService.getById(id));
+        return ResponseEntity.of(Optional.ofNullable(transactionService.getById(id)));
     }
 
     @PostMapping
@@ -49,9 +50,7 @@ public class TransactionController {
     }
 
     @GetMapping("/clients/{clientId}/report")
-    public ResponseEntity<List<BankStatementDto>> report(@PathVariable Long clientId,
-            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date dateTransactionStart,
-            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date dateTransactionEnd) {
+    public ResponseEntity<List<BankStatementDto>> report(@PathVariable Long clientId, @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date dateTransactionStart, @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date dateTransactionEnd) {
         return ResponseEntity.ok(transactionService.getAllByAccountClientIdAndDateBetween(clientId, dateTransactionStart, dateTransactionEnd));
     }
 
